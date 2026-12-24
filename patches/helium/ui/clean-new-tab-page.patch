@@ -566,7 +566,25 @@
        return;
      }
      this.openComposeboxForActionChip_(detail);
-@@ -1181,26 +1083,12 @@ export class AppElement extends AppElementBase {
+@@ -1080,17 +982,6 @@ export class AppElement extends AppElementBase {
+     this.pageHandler_.onContextualSearchIPHEngaged();
+   }
+ 
+-  // Unregistering reports the anchor as hidden, which closes the help bubble
+-  // without counting as a dismissal.
+-  protected onContextualEntrypointChanged_(e: CustomEvent<HTMLElement|null>) {
+-    if (e.detail) {
+-      this.registerHelpBubble(
+-          CONTEXTUAL_ENTRYPOINT_ELEMENT_ID, e.detail, {fixed: true});
+-    } else {
+-      this.unregisterHelpBubble(CONTEXTUAL_ENTRYPOINT_ELEMENT_ID);
+-    }
+-  }
+-
+   private async openComposebox_(state: ComposeboxState|null = null) {
+     const nextState: ComposeboxState = state ?? {
+       text: '',
+@@ -1181,26 +1072,12 @@ export class AppElement extends AppElementBase {
    }
  
    protected onComposeboxContextMenuOpened_() {
@@ -594,7 +612,7 @@
      const composebox =
          this.shadowRoot.querySelector<NtpComposeboxElement>('#composebox');
      assert(composebox);
-@@ -1211,11 +1099,10 @@ export class AppElement extends AppElementBase {
+@@ -1211,11 +1088,10 @@ export class AppElement extends AppElementBase {
      this.closeComposebox_();
      this.logoColor_ = this.computeLogoColor_();
      this.singleColoredLogo_ = this.computeSingleColoredLogo_();
@@ -607,7 +625,7 @@
      // When the experiment is enabled, voice search metrics are logged directly
      // by the shared component instead of NTP to prevent duplicate emissions.
      if (!this.voiceSearchCoherenceAnySearchboxExperimentEnabled_) {
-@@ -1223,12 +1110,11 @@ export class AppElement extends AppElementBase {
+@@ -1223,12 +1099,11 @@ export class AppElement extends AppElementBase {
      }
    }
  
@@ -621,7 +639,7 @@
      this.showVoiceSearchOverlay_ = true;
    }
  
-@@ -1404,33 +1290,10 @@ export class AppElement extends AppElementBase {
+@@ -1404,33 +1279,10 @@ export class AppElement extends AppElementBase {
      WindowProxy.getInstance().navigate(queryUrl.href);
    }
  
@@ -655,7 +673,7 @@
      if (e.key === 'Escape' &&
          (this.composeboxOutsideClickEnabled_ ? this.composeboxFocused_ :
                                                 this.showComposebox_)) {
-@@ -1442,12 +1305,6 @@ export class AppElement extends AppElementBase {
+@@ -1442,12 +1294,6 @@ export class AppElement extends AppElementBase {
          return;
        }
      }
@@ -668,7 +686,7 @@
    }
  
    private rgbaOrInherit_(skColor: SkColor|null): string {
-@@ -1540,104 +1397,6 @@ export class AppElement extends AppElementBase {
+@@ -1540,104 +1386,6 @@ export class AppElement extends AppElementBase {
      return !!this.theme_ && (!!this.theme_.logoColor || this.theme_.isDark);
    }
  
@@ -773,7 +791,7 @@
    protected onModulesLoaded_(e: CustomEvent<number|null>) {
      this.modulesLoadedStatus_ = e.detail ?
          ModuleLoadStatus.MODULE_LOAD_COMPLETE :
-@@ -1762,17 +1521,6 @@ export class AppElement extends AppElementBase {
+@@ -1762,17 +1510,6 @@ export class AppElement extends AppElementBase {
    }
  
    private onWindowClick_(e: Event) {
@@ -791,7 +809,7 @@
      if (e.composedPath()[0] === $$(this, '#rhsContent')) {
        recordClick(NtpElement.BACKGROUND);
        return;
-@@ -1957,35 +1705,14 @@ export class AppElement extends AppElementBase {
+@@ -1957,35 +1694,14 @@ export class AppElement extends AppElementBase {
     * multiple toasts at the same time. Otherwise, the first pending toast is
     * popped and shown.
     */

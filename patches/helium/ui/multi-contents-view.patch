@@ -343,8 +343,8 @@
 +
  void ContentsContainerOutline::UpdateState(bool is_active,
                                             bool is_highlighted) {
-   const bool highlight_changed = is_highlighted_ != is_highlighted;
-@@ -104,10 +121,14 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
+   is_active_ = is_active;
+@@ -100,10 +117,14 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
    gfx::RectF local_bounds(GetLocalBounds());
    const float half_thickness = GetThickness(is_highlighted_) / 2.0f;
    local_bounds.Inset(half_thickness);

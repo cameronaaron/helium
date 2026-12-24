@@ -1,17 +1,31 @@
 --- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
 +++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
-@@ -39,11 +39,6 @@ export function getHtml(this: SettingsResetProfileDialogElement) {
+@@ -20,11 +20,6 @@ export function getHtml(this: SettingsResetProfileDialogElement) {
+         target="_blank">
+       $i18n{resetDialogLearnMore}
+     </a>
+-    ${this.settingsRefresh2026Enabled_ ? html`
+-      <cr-checkbox id="sendSettings">
+-        $i18nRaw{resetPageFeedback}
+-      </cr-checkbox>
+-    ` : ''}
+   </div>
+   <div slot="button-container">
+     <div class="spinner" ?hidden="${!this.clearingInProgress_}"></div>
+@@ -38,13 +33,6 @@ export function getHtml(this: SettingsResetProfileDialogElement) {
+       $i18n{resetDialogCommit}
      </cr-button>
    </div>
-   ${!this.settingsRefresh2026Enabled_ ? html`
+-  ${!this.settingsRefresh2026Enabled_ ? html`
 -    <div slot="footer">
 -      <cr-checkbox id="sendSettings">
 -        $i18nRaw{resetPageFeedback}
 -      </cr-checkbox>
 -    </div>
-   ` : ''}
+-  ` : ''}
  </cr-dialog>
  <!--_html_template_end_-->`;
+ }
 --- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts
 +++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts
 @@ -11,15 +11,12 @@

@@ -423,18 +423,11 @@
  import './people_page.js';
  
  import type {CrViewManagerElement} from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-@@ -45,12 +46,22 @@ export class SettingsPeoplePageIndexElement extends
-   static override get properties() {
-     return {
-       routes_: {type: Object},
-+      containersAvailable_: {type: Boolean},
-     };
-   }
- 
+@@ -51,6 +52,15 @@ export class SettingsPeoplePageIndexElement extends
    protected accessor routes_: SettingsRoutes = routes;
    protected readonly enableDeviceTabVisibilitySettings_: boolean =
        loadTimeData.getBoolean('enableDeviceTabVisibilitySettings');
-+  protected accessor containersAvailable_: boolean =
++  protected readonly containersAvailable_: boolean =
 +      loadTimeData.getBoolean('containersAvailable');
 +
 +  private showDefaultViews_() {
@@ -446,7 +439,7 @@
  
    override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
      super.currentRouteChanged(newRoute, oldRoute);
-@@ -60,14 +71,12 @@ export class SettingsPeoplePageIndexElement extends
+@@ -60,14 +70,12 @@ export class SettingsPeoplePageIndexElement extends
      queueMicrotask(() => {
        switch (newRoute) {
          case routes.PEOPLE:
@@ -463,7 +456,7 @@
            break;
          case routes.SYNC:
            this.$.viewManager.switchView('sync', 'no-animation', 'no-animation');
-@@ -94,8 +103,7 @@ export class SettingsPeoplePageIndexElement extends
+@@ -94,8 +102,7 @@ export class SettingsPeoplePageIndexElement extends
          case routes.SIGN_OUT:
            // Switch to settings-people-page since these dialogs reside
            // there, otherwise they will not be visible even if open.

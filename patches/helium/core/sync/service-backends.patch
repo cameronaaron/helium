@@ -595,6 +595,15 @@
  }
  
  void SyncServiceImpl::CryptoStateChanged() {
+@@ -1517,7 +1388,7 @@ bool SyncServiceImpl::IsCustomPassphraseAllowed() const {
+ 
+ bool SyncServiceImpl::IsTrustedVaultPassphraseAllowed() const {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+-  if (IsLocalSyncEnabled()) {
++  if (backend_type_ == SyncBackendType::kLocal) {
+     return false;
+   }
+   if (crypto_.GetPassphraseType() != PassphraseType::kKeystorePassphrase) {
 @@ -1559,21 +1430,54 @@ void SyncServiceImpl::EnrollInTrustedVault(
    crypto_.EnrollInTrustedVault(std::move(callback));
  }

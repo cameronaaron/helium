@@ -308,21 +308,25 @@
  <div id="followThemeToggle" class="sp-card-content"
      ?hidden="${!this.showDeviceThemeToggle_}">
    <div id="followThemeToggleTitle">$i18n{followThemeToggle}</div>
-@@ -79,11 +34,29 @@ ${this.customizeChromeRefreshEnabled_ ? html`
-     $i18n{resetToClassicChrome}
-   </cr-button>
- ` : html`
--  <customize-chrome-hover-button id="setClassicChromeButton"
+@@ -69,22 +24,29 @@ ${this.showManagedButton_ ? html`
+       @change="${this.onFollowThemeToggleChange_}">
+   </cr-toggle>
+ </div>
+-${this.customizeChromeRefreshEnabled_ ? html`
+-  <cr-button id="setClassicChromeButton" class="floating-button"
 -      ?hidden="${!this.showClassicChromeButton_}"
--      label="$i18n{resetToClassicChrome}"
 -      @click="${this.onSetClassicChromeClick_}">
+-    <div id="setClassicChromeIcon" class="cr-icon edit-theme-icon"
+-        slot="prefix-icon">
+-    </div>
+-    $i18n{resetToClassicChrome}
 +<customize-chrome-hover-button id="thirdPartyThemeLinkButton"
 +    class="link-out-button theme-button"
 +    ?hidden="${!this.thirdPartyThemeId_}"
 +    @click="${this.onThirdPartyThemeLinkButtonClick_}"
 +    label="${this.thirdPartyThemeName_}"
 +    label-description="$i18n{currentTheme}">
-   </customize-chrome-hover-button>
++</customize-chrome-hover-button>
 +<div id="editButtonsContainer" ?hidden="${!this.showEditTheme_ && !this.showClassicChromeButton_}">
 +  <hr class="sp-hr">
 +  <cr-button id="editThemeButton"
@@ -331,17 +335,22 @@
 +    <div id="editThemeIcon" class="cr-icon edit-theme-icon" slot="prefix-icon"
 +        ?hidden="${this.wallpaperSearchButtonEnabled_}"></div>
 +    $i18n{changeWallpaper}
-+  </cr-button>
+   </cr-button>
+-` : html`
+-  <customize-chrome-hover-button id="setClassicChromeButton"
 +  <cr-button id="setClassicChromeButton"
-+      ?hidden="${!this.showClassicChromeButton_}"
-+      @click="${this.onSetClassicChromeClick_}">
+       ?hidden="${!this.showClassicChromeButton_}"
+-      label="$i18n{resetToClassicChrome}"
+       @click="${this.onSetClassicChromeClick_}">
+-  </customize-chrome-hover-button>
+-`}
 +    <div id="setClassicChromeIcon" class="cr-icon" slot="prefix-icon"></div>
 +    $i18n{resetToDefaultButtonLabel}
 +  </cr-button>
 +</div>
- `}
  ${this.showManagedDialog_ ? html`
    <managed-dialog @close="${this.onManagedDialogClose_}"
+       title="$i18n{managedColorsTitle}" body="$i18n{managedColorsBody}">
 --- a/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.css
 +++ b/chrome/browser/resources/side_panel/customize_chrome/customize_toolbar/toolbar.css
 @@ -15,22 +15,14 @@

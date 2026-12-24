@@ -127,6 +127,7 @@ helium/build/fix-missing-rust-allocator-deps.patch
 helium/build/respect-swiftshader-buildflag.patch
 helium/build/rbe-mac-linux-clang-wrapper.patch
 helium/build/rbe-win-linux-workers.patch
+helium/build/allow-unreferenced-webui-members.patch
 
 helium/core/add-zen-importer.patch
 helium/core/add-arc-importer.patch

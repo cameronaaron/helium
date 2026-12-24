@@ -169,25 +169,16 @@
        start-icon="${routes.COOKIES.getIcon()}" class="hr"
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -74,6 +74,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
-       showClearBrowsingDataDialog_: {type: Boolean},
-       showPrivacyGuideDialog_: {type: Boolean},
- 
-+      heliumNoiseAvailable_: {type: Boolean},
-+
-       // The label of the confirmation toast that is displayed after deletion
-       // from 'Delete Browsing data' is completed.
-       dbdDeletionConfirmationToastLabel_: {type: String},
-@@ -84,6 +86,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -84,6 +84,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
    protected accessor showClearBrowsingDataDialog_: boolean = false;
    protected accessor showPrivacyGuideDialog_: boolean = false;
-+  protected accessor heliumNoiseAvailable_: boolean =
++  protected readonly heliumNoiseAvailable_: boolean =
 +      loadTimeData.getBoolean('heliumNoiseAvailable');
    protected accessor dbdDeletionConfirmationToastLabel_: string = '';
    private readonly showUniversalOptOutSettings_: boolean =
        loadTimeData.getBoolean('showUniversalOptOutSettings');
-@@ -122,6 +126,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -122,6 +124,12 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      Router.getInstance().navigateTo(routes.COOKIES);
    }
  
@@ -200,7 +191,7 @@
    protected onCbdDialogClose_() {
      Router.getInstance().navigateTo(routes.CLEAR_BROWSER_DATA.parent!);
  
-@@ -209,6 +219,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -209,6 +217,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    override getFocusConfig() {
      const map = new Map();
  
@@ -211,7 +202,7 @@
      if (routes.HELIUM_SERVICES) {
        map.set(routes.HELIUM_SERVICES.path, '#heliumServicesLinkRow');
      }
-@@ -236,6 +250,9 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -236,6 +248,9 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    override getAssociatedControlFor(childViewId: string): HTMLElement {
      let triggerId: string|null = null;
      switch (childViewId) {
@@ -274,3 +265,49 @@
  inline constexpr char kFontsSubPage[] = "fonts";
  inline constexpr char kGeneralSubPage[] = "general";
  inline constexpr char kGlicSettingsSubpage[] = "ai/gemini";
+--- a/chrome/browser/resources/settings/site_settings/site_details_permission.ts
++++ b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
+@@ -486,6 +486,7 @@ export class SiteDetailsPermissionElement extends
+             case ContentSettingsTypes.FEDERATED_IDENTITY_API:
+             case ContentSettingsTypes.FILE_SYSTEM_WRITE:
+             case ContentSettingsTypes.HAND_TRACKING:
++            case ContentSettingsTypes.HELIUM_NOISE:
+             case ContentSettingsTypes.HID_DEVICES:
+             case ContentSettingsTypes.IDLE_DETECTION:
+             case ContentSettingsTypes.IMAGES:
+@@ -582,6 +583,7 @@ export class SiteDetailsPermissionElement extends
+         case ContentSettingsTypes.FEDERATED_IDENTITY_API:
+         case ContentSettingsTypes.FILE_SYSTEM_WRITE:
+         case ContentSettingsTypes.HAND_TRACKING:
++        case ContentSettingsTypes.HELIUM_NOISE:
+         case ContentSettingsTypes.HID_DEVICES:
+         case ContentSettingsTypes.IDLE_DETECTION:
+         case ContentSettingsTypes.IMAGES:
+--- a/chrome/browser/resources/settings/site_settings/site_list.ts
++++ b/chrome/browser/resources/settings/site_settings/site_list.ts
+@@ -277,6 +277,7 @@ export class SiteListElement extends SiteListElementBase {
+       case ContentSettingsTypes.FEDERATED_IDENTITY_API:
+       case ContentSettingsTypes.FILE_SYSTEM_WRITE:
+       case ContentSettingsTypes.HAND_TRACKING:
++      case ContentSettingsTypes.HELIUM_NOISE:
+       case ContentSettingsTypes.HID_DEVICES:
+       case ContentSettingsTypes.IDLE_DETECTION:
+       case ContentSettingsTypes.IMAGES:
+@@ -429,6 +430,7 @@ export class SiteListElement extends SiteListElementBase {
+         case ContentSettingsTypes.FEDERATED_IDENTITY_API:
+         case ContentSettingsTypes.FILE_SYSTEM_WRITE:
+         case ContentSettingsTypes.HAND_TRACKING:
++        case ContentSettingsTypes.HELIUM_NOISE:
+         case ContentSettingsTypes.HID_DEVICES:
+         case ContentSettingsTypes.IDLE_DETECTION:
+         case ContentSettingsTypes.IMAGES:
+--- a/chrome/browser/resources/settings/site_settings/site_settings_util.ts
++++ b/chrome/browser/resources/settings/site_settings/site_settings_util.ts
+@@ -105,6 +105,7 @@ export function getLocalizationStringForContentType(
+       return 'siteSettingsZoomLevelsMidSentence';
+     // The following members do not have a mid-sentence localization.
+     case ContentSettingsTypes.ANTI_ABUSE:
++    case ContentSettingsTypes.HELIUM_NOISE:
+     case ContentSettingsTypes.PDF_DOCUMENTS:
+     case ContentSettingsTypes.PERFORMANCE:
+     case ContentSettingsTypes.SITE_DATA:

@@ -277,7 +277,21 @@
  
    path.lineTo(local_bounds.x() + corner_radius, local_bounds.bottom());
    path.arcTo(SkVector(corner_radius, corner_radius), 0.0f,
-@@ -142,90 +106,18 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
+@@ -118,13 +82,9 @@ SkPath ContentsContainerOutline::GetPath(const gfx::RectF& local_bounds,
+ 
+ void ContentsContainerOutline::UpdateState(bool is_active,
+                                            bool is_highlighted) {
+-  const bool highlight_changed = is_highlighted_ != is_highlighted;
+   is_active_ = is_active;
+   is_highlighted_ = is_highlighted;
+   SetVisible(true);
+-  if (highlight_changed) {
+-    SetClipPath();
+-  }
+   SchedulePaint();
+ }
+ 
+@@ -142,90 +102,18 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
    local_bounds.Inset(half_thickness);
    const float corner_radius = kCornerRadius - half_thickness;
  

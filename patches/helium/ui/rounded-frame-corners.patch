@@ -491,10 +491,10 @@
        view_bounds_observer_{this};
 --- a/chrome/browser/ui/views/frame/contents_container_outline.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_outline.cc
-@@ -100,8 +100,13 @@ void ContentsContainerOutline::SetCornerRadii(
+@@ -99,8 +99,13 @@ void ContentsContainerOutline::SetCornerRadii(
+ 
  void ContentsContainerOutline::UpdateState(bool is_active,
                                             bool is_highlighted) {
-   const bool highlight_changed = is_highlighted_ != is_highlighted;
 -  is_active_ = is_active;
 +  UpdateState(is_highlighted, GetColor(is_active, is_highlighted));
 +}
@@ -504,9 +504,9 @@
    is_highlighted_ = is_highlighted;
 +  stroke_color_ = stroke_color;
    SetVisible(true);
-   if (highlight_changed) {
-     SetClipPath();
-@@ -113,8 +118,7 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
+   SchedulePaint();
+ }
+@@ -109,8 +114,7 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
    // Draw the bordering stroke.
    cc::PaintFlags flags;
    flags.setStrokeWidth(GetThickness(is_highlighted_));

@@ -402,13 +402,13 @@
      // Only close an existing bubble if this tab owns it; if a background tab
 --- a/chrome/browser/ui/autofill/autofill_bubble_controller_base.cc
 +++ b/chrome/browser/ui/autofill/autofill_bubble_controller_base.cc
-@@ -100,7 +100,8 @@ void AutofillBubbleControllerBase::Updat
+@@ -100,7 +100,8 @@ void AutofillBubbleControllerBase::UpdatePageActionIcon() {
    // when the logic to show the page action become complex.
    page_actions::PageActionController* page_action_controller =
        page_actions::PageActionController::From(tab_interface);
 -  if (!page_action_controller) {
 +  if (!page_action_controller ||
-+      !page_action_controller->ActionExists(*action_id)) {
++      !page_action_controller->ActionExists(action_id)) {
      return;
    }
  

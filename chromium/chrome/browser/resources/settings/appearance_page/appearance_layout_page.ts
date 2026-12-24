@@ -53,7 +53,6 @@ export class SettingsAppearanceLayoutPageElement extends
     return {
       browserLayoutPref_: {type: Object},
       browserLayoutOptions_: {type: Array},
-      tabStripUnificationEnabled_: {type: Boolean},
       zenModePref_: {type: Object},
       zenModeSidebarPinnedPref_: {type: Object},
     };
@@ -88,7 +87,7 @@ export class SettingsAppearanceLayoutPageElement extends
     },
   ];
 
-  protected accessor tabStripUnificationEnabled_: boolean =
+  protected readonly tabStripUnificationEnabled_: boolean =
       loadTimeData.getBoolean('tabStripUnificationEnabled');
 
   override connectedCallback() {

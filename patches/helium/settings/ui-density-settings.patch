@@ -78,16 +78,7 @@
  
 --- a/chrome/browser/resources/settings/a11y_page/a11y_page.html.ts
 +++ b/chrome/browser/resources/settings/a11y_page/a11y_page.html.ts
-@@ -4,6 +4,8 @@
- 
- import {html} from '//resources/lit/v3_0/lit.rollup.js';
- 
-+import {RestartType} from '../relaunch_mixin_lit.js';
-+
- import type {SettingsA11yPageElement} from './a11y_page.js';
- import {ToastAlertLevel} from './a11y_page.js';
- 
-@@ -35,6 +37,15 @@ export function getHtml(this: SettingsA1
+@@ -35,6 +35,15 @@ export function getHtml(this: SettingsA11yPageElement) {
  </if>
  
  <if expr="not is_chromeos">
@@ -103,7 +94,7 @@
      ${this.showPageColors_ ? html`
        <div class="cr-row hr">
          <div class="flex cr-padded-text" aria-hidden="true">
-@@ -99,5 +110,15 @@ export function getHtml(this: SettingsA1
+@@ -99,5 +108,15 @@ export function getHtml(this: SettingsA11yPageElement) {
  </if>
    </div>
  </settings-section>
@@ -113,8 +104,8 @@
 +  <cr-button @click="${this.onRestartClick_}">$i18n{restart}</cr-button>
 +</cr-toast>
 +${this.shouldShowRelaunchDialog ? html`
-+  <relaunch-confirmation-dialog .restartType="${RestartType.RESTART}"
-+      @close="${this.onRelaunchDialogClose}"></relaunch-confirmation-dialog>
++  <relaunch-confirmation-dialog @close="${this.onRelaunchDialogClose}">
++  </relaunch-confirmation-dialog>
 +` : ''}
 +</if>
  <!--_html_template_end_-->`;

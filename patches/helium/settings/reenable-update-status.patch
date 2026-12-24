@@ -18,3 +18,78 @@
        <div id="updateStatusMessage" class="heading"
            ?hidden="${!this.showUpdateStatus_}">
          <div role="alert" aria-live="polite"
+@@ -70,7 +70,7 @@ export function getHtml(this: SettingsAboutPageElement) {
+ </if>
+       <div class="secondary">$i18n{aboutBrowserVersion}</div>
+     </div>
+-<if expr="False">
++<if expr="not is_chromeos">
+     <div class="separator" ?hidden="${!this.showButtonContainer_}"></div>
+     <span id="buttonContainer" ?hidden="${!this.showButtonContainer_}">
+       <cr-button id="relaunch" ?hidden="${!this.showRelaunch_}"
+@@ -112,7 +112,7 @@ ${this.settingsRefresh2026Enabled_ ? html`
+       <a id="tos" href="$i18n{aboutTermsURL}">$i18n{aboutProductTos}</a>
+     </div>
+ </if>
+-<if expr="False">
++<if expr="not is_chromeos">
+     ${this.shouldShowRelaunchDialog ? html`
+       <relaunch-confirmation-dialog @close="${this.onRelaunchDialogClose}">
+       </relaunch-confirmation-dialog>
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -85,7 +85,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       promoteUpdaterStatus_: {type: Object},
+       // </if>
+ 
+-      // <if expr="False">
++      // <if expr="not is_chromeos">
+       obsoleteSystemInfo_: {type: Object},
+       showUpdateStatus_: {type: Boolean},
+       showButtonContainer_: {type: Boolean},
+@@ -118,7 +118,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   };
+   // </if>
+ 
+-  // <if expr="False">
++  // <if expr="not is_chromeos">
+   protected accessor obsoleteSystemInfo_:
+       {obsolete: boolean, endOfLine: boolean} = {
+         obsolete: loadTimeData.getBoolean('aboutObsoleteNowOrSoon'),
+@@ -158,7 +158,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+     // </if>
+   }
+ 
+-  // <if expr="False">
++  // <if expr="not is_chromeos">
+   override willUpdate(changedProperties: PropertyValues<this>) {
+     super.willUpdate(changedProperties);
+ 
+@@ -234,7 +234,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   // </if>
+ 
+ 
+-  // <if expr="False">
++  // <if expr="not is_chromeos">
+   protected onRelaunchClick_() {
+     this.performRestart(RestartType.RELAUNCH);
+   }
+@@ -327,8 +327,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   // </if>
+ 
+   protected shouldShowThrobber_(): boolean {
+-    return false;
+-    // <if expr="False">
++    // <if expr="not is_chromeos">
+     if (this.obsoleteSystemInfo_.endOfLine) {
+       return false;
+     }
+@@ -394,7 +393,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   }
+   // </if>
+ 
+-  // <if expr="False">
++  // <if expr="not is_chromeos">
+   protected shouldShowIcons_(): boolean {
+     if (this.obsoleteSystemInfo_.endOfLine) {
+       return true;

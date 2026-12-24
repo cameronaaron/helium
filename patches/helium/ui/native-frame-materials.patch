@@ -103,19 +103,11 @@
    html_source->AddBoolean(
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -168,6 +168,7 @@ export class SettingsAppearancePageElement extends
-       systemTheme_: {type: Number},
- 
-       showManagedThemeDialog_: {type: Boolean},
-+      showNativeFrameMaterialsOption_: {type: Boolean},
-       // <if expr="is_macosx">
-       glassEffectOptions_: {type: Array},
-       // </if>
-@@ -297,6 +298,8 @@ export class SettingsAppearancePageElement extends
+@@ -297,6 +297,8 @@ export class SettingsAppearancePageElement extends
    protected readonly showHoverCardImagesOption_: boolean =
        loadTimeData.getBoolean('showHoverCardImagesOption');
    protected accessor showManagedThemeDialog_: boolean = false;
-+  protected accessor showNativeFrameMaterialsOption_: boolean =
++  protected readonly showNativeFrameMaterialsOption_: boolean =
 +      loadTimeData.getBoolean('showNativeFrameMaterialsOption');
    // <if expr="is_macosx">
    protected readonly showGlassEffectEnabled_: boolean =

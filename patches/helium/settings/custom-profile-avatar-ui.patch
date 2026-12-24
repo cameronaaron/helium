@@ -297,7 +297,15 @@
  #include "base/values.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/gaia_info_update_service.h"
-@@ -30,8 +35,15 @@
+@@ -24,14 +29,23 @@
+ #include "chrome/browser/profiles/profiles_state.h"
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
+ #include "chrome/browser/ui/webui/theme_source.h"
++#include "chrome/common/pref_names.h"
+ #include "chrome/common/url_constants.h"
++#include "components/prefs/pref_service.h"
+ #include "components/prefs/scoped_user_pref_update.h"
+ #include "content/public/browser/browser_thread.h"
  #include "content/public/browser/url_data_source.h"
  #include "content/public/browser/web_ui.h"
  #include "google_apis/gaia/gaia_auth_util.h"
@@ -313,7 +321,7 @@
  
  namespace settings {
  
-@@ -41,6 +53,47 @@ const char kProfileShortcutSettingHidden[] = "profileShortcutSettingHidden";
+@@ -41,6 +55,47 @@ const char kProfileShortcutSettingHidden[] = "profileShortcutSettingHidden";
  const char kProfileShortcutFound[] = "profileShortcutFound";
  const char kProfileShortcutNotFound[] = "profileShortcutNotFound";
  
@@ -361,7 +369,7 @@
  }  // namespace
  
  ManageProfileHandler::ManageProfileHandler(Profile* profile)
-@@ -63,6 +116,19 @@ void ManageProfileHandler::RegisterMessages() {
+@@ -63,6 +118,19 @@ void ManageProfileHandler::RegisterMessages() {
        base::BindRepeating(
            &ManageProfileHandler::HandleSetProfileIconToDefaultAvatar,
            base::Unretained(this)));
@@ -381,7 +389,7 @@
    web_ui()->RegisterMessageCallback(
        "setProfileName",
        base::BindRepeating(&ManageProfileHandler::HandleSetProfileName,
-@@ -153,6 +219,87 @@ void ManageProfileHandler::HandleSetProfileIconToDefaultAvatar(
+@@ -153,6 +221,87 @@ void ManageProfileHandler::HandleSetProfileIconToDefaultAvatar(
        profile_, profiles::GetSanitizedAvatarIndex(args[0].GetInt()));
  }
  
