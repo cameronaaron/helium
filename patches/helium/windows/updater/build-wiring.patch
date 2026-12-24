@@ -22,7 +22,7 @@
    }
  
    if (is_mac) {
-@@ -1733,6 +1741,17 @@ source_set("core") {
+@@ -1752,6 +1760,17 @@ source_set("core") {
    }
  
    if (is_win) {
@@ -73,7 +73,7 @@
  source_set("help") {
    public = [ "version_updater.h" ]
    public_deps = [ "//base" ]
-@@ -58,7 +62,7 @@ source_set("help") {
+@@ -59,7 +63,7 @@ source_set("help") {
          "//ui/base",
          "//ui/gfx",
        ]
@@ -94,19 +94,19 @@
  #
 --- a/chrome/tools/build/win/FILES.cfg
 +++ b/chrome/tools/build/win/FILES.cfg
-@@ -85,6 +85,12 @@ FILES = [
+@@ -84,6 +84,12 @@ FILES = [
+     'buildtype': ['official'],
      'filegroup': ['default'],
    },
-   {
++  {
 +    'filename': 'WinSparkle.dll',
 +    'buildtype': ['dev', 'official'],
 +    'filegroup': ['default'],
 +    'optional': ['dev', 'official'],
 +  },
-+  {
+   {
      'filename': '*.manifest',
      'buildtype': ['official'],
-     'filegroup': ['default'],
 --- a/infra/archive_config/win-archive-rel.json
 +++ b/infra/archive_config/win-archive-rel.json
 @@ -30,7 +30,8 @@

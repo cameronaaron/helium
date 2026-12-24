@@ -1,17 +1,17 @@
 --- a/chrome/installer/mini_installer/chrome.release
 +++ b/chrome/installer/mini_installer/chrome.release
-@@ -59,6 +59,11 @@ MEIPreload\manifest.json: %(VersionDir)s
+@@ -58,6 +58,11 @@ SmallLogo.png: %(VersionDir)s\VisualElements\
+ MEIPreload\manifest.json: %(VersionDir)s\MEIPreload\
  MEIPreload\preloaded_data.pb: %(VersionDir)s\MEIPreload\
  
- #
++#
 +# Hyphenation dictionaries
 +#
 +hyphen-data\*.*: %(VersionDir)s\hyphen-data\
 +
-+#
+ #
  # IWA Key Distribution
  #
- IwaKeyDistribution\iwa-key-distribution.pb: %(VersionDir)s\IwaKeyDistribution\
 --- a/chrome/tools/build/win/FILES.cfg
 +++ b/chrome/tools/build/win/FILES.cfg
 @@ -931,6 +931,10 @@ FILES = [

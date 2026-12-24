@@ -12,16 +12,16 @@
      </message>
 --- a/components/page_info/page_info.cc
 +++ b/components/page_info/page_info.cc
-@@ -135,6 +135,9 @@ ContentSettingsType kPermissionType[] =
+@@ -133,6 +133,9 @@ ContentSettingsType kPermissionType[] = {
+     ContentSettingsType::AUTOMATIC_DOWNLOADS,
  #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_WIN)
      ContentSettingsType::PROTECTED_MEDIA_IDENTIFIER,
- #endif
++#endif
 +#if !BUILDFLAG(IS_ANDROID)
 +    ContentSettingsType::HELIUM_DRM,
-+#endif
+ #endif
      ContentSettingsType::MIDI_SYSEX,
      ContentSettingsType::CLIPBOARD_READ_WRITE,
- #if BUILDFLAG(IS_ANDROID)
 --- a/components/page_info/page_info_ui.cc
 +++ b/components/page_info/page_info_ui.cc
 @@ -91,6 +91,8 @@ base::span<const PageInfoUI::PermissionU

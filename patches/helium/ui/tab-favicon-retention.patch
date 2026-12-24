@@ -180,7 +180,7 @@
    // failures.
 --- a/third_party/blink/renderer/core/frame/local_frame.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame.cc
-@@ -3586,10 +3586,9 @@ void LocalFrame::UpdateFaviconURL(mojom:
+@@ -3607,10 +3607,9 @@ void LocalFrame::UpdateFaviconURL(mojom:
        1 << static_cast<int>(
            mojom::blink::FaviconIconType::kTouchPrecomposedIcon);
    Vector<IconURL> icon_urls = GetDocument()->IconURLs(icon_types_mask);
@@ -318,7 +318,7 @@
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/url_constants.h"
  #include "ui/base/l10n/l10n_util.h"
-@@ -213,6 +215,7 @@ bool TabUIHelper::IsMonochromeFavicon()
+@@ -213,6 +215,7 @@ bool TabUIHelper::IsMonochromeFavicon() {
  
  ui::ImageModel TabUIHelper::GetFavicon() {
    if (pending_navigation_state_.has_value()) {
@@ -326,7 +326,7 @@
      return pending_navigation_state_->favicon.IsEmpty()
                 ? GetDefaultFavicon()
                 : pending_navigation_state_->favicon;
-@@ -224,11 +227,13 @@ ui::ImageModel TabUIHelper::GetFavicon()
+@@ -224,11 +227,13 @@ ui::ImageModel TabUIHelper::GetFavicon() {
      const gfx::ImageSkia home_tab_icon =
          web_app_browser_controller->GetHomeTabIcon();
      if (!home_tab_icon.isNull()) {
@@ -340,7 +340,7 @@
          return ui::ImageModel::FromImageSkia(fallback_home_icon);
        }
      }
-@@ -240,14 +245,51 @@ ui::ImageModel TabUIHelper::GetFavicon()
+@@ -240,14 +245,51 @@ ui::ImageModel TabUIHelper::GetFavicon() {
    // the window's active state -- rather than the global color scheme, which can
    // disagree and render the globe low-contrast ("dim") on some Linux themes
    // (e.g. the built-in PDF viewer). crbug.com/544891511
@@ -356,8 +356,10 @@
 +    favicon_model = GetDefaultFavicon();
 +  } else {
 +    favicon_model = ui::ImageModel::FromImage(favicon);
-+  }
-+
+   }
+ 
+-  return ui::ImageModel::FromImage(
+-      favicon::GetTabFaviconMaybeDesaturatedOnError(web_contents()));
 +  auto* const rfh = contents->GetPrimaryMainFrame();
 +  const auto* entry = contents->GetController().GetLastCommittedEntry();
 +  // Discard preserves the navigation entry but replaces the live document.
@@ -384,10 +386,8 @@
 +                            ? favicon
 +                            : gfx::Image();
 +    return favicon_model;
-   }
- 
--  return ui::ImageModel::FromImage(
--      favicon::GetTabFaviconMaybeDesaturatedOnError(web_contents()));
++  }
++
 +  if (!retained_favicon_origin_.IsSameOriginWith(page_origin) ||
 +      (!use_saved_entry && !driver->ShouldWaitForFavicon())) {
 +    retained_favicon_ = gfx::Image();

@@ -234,10 +234,40 @@
    bool is_deferred_for_bound_session_ = false;
 --- a/components/google/core/common/google_util.cc
 +++ b/components/google/core/common/google_util.cc
-@@ -37,121 +37,6 @@ namespace google_util {
+@@ -42,149 +42,6 @@ namespace google_util {
  
  namespace {
  
+-// Stores TLDs inline in .rodata to avoid dynamic ELF relocations; 7 bytes holds
+-// the longest entry in google_tld_list.h (6 chars).
+-struct FixedTld {
+-  std::array<char, 7> chars{};
+-  uint8_t length = 0;
+-
+-  // Needed for brace-init with literals.
+-  // NOLINTNEXTLINE(google-explicit-constructor)
+-  consteval FixedTld(const char* s) {
+-    std::string_view sv(s);
+-    CHECK_LE(sv.size(), chars.size());
+-    length = static_cast<uint8_t>(sv.size());
+-    base::span(chars).copy_prefix_from(sv);
+-  }
+-
+-  constexpr explicit operator std::string_view() const LIFETIME_BOUND {
+-    return std::string_view(chars).substr(0, length);
+-  }
+-
+-  friend constexpr auto operator<=>(const FixedTld& lhs, const FixedTld& rhs) {
+-    return std::string_view(lhs) <=> std::string_view(rhs);
+-  }
+-  friend constexpr auto operator<=>(const FixedTld& lhs, std::string_view rhs) {
+-    return std::string_view(lhs) <=> rhs;
+-  }
+-};
+-
+-constexpr auto kGoogleTlds =
+-    base::MakeFixedFlatSet<FixedTld>(base::sorted_unique, {GOOGLE_TLD_LIST});
+-
 -bool IsPathHomePageBase(std::string_view path) {
 -  return (path == "/") || (path == "/webhp");
 -}
@@ -278,7 +308,7 @@
 -  // Remove the trailing dot from tld if present, as for Google domains it's the
 -  // same page.
 -  StripTrailingDot(&*tld);
--  if (!allowed_tlds.contains(tld)) {
+-  if (!allowed_tlds.contains(*tld)) {
 -    return false;
 -  }
 -
@@ -320,16 +350,14 @@
 -    return true;
 -  }
 -
--  static constexpr auto google_tlds =
--      base::MakeFixedFlatSet<std::string_view>({GOOGLE_TLD_LIST});
 -  return IsValidHostName(canonical_host, "google", subdomain_permission,
--                         google_tlds);
+-                         kGoogleTlds);
 -}
 -
 -bool IsCanonicalHostYoutubeHostname(std::string_view canonical_host,
 -                                    SubdomainPermission subdomain_permission) {
 -  static constexpr auto youtube_tlds =
--      base::MakeFixedFlatSet<std::string_view>({YOUTUBE_TLD_LIST});
+-      base::MakeFixedFlatSet<FixedTld>(base::sorted_unique, {YOUTUBE_TLD_LIST});
 -
 -  return IsValidHostName(canonical_host, "youtube", subdomain_permission,
 -                         youtube_tlds);
@@ -356,7 +384,7 @@
  // Reads and caches a URL from a CommandLine switch, re-parsing if the switch
  // value changes (e.g. in unit tests).
  //
-@@ -195,14 +80,6 @@ const char kGoogleHomepageURL[] = "https
+@@ -228,14 +85,6 @@ const char kGoogleHomepageURL[] = "https
  const char kGoogleSearchPrewarmPath[] = "/search/warmup.html";
  
  bool HasGoogleSearchQueryParam(std::string_view str) {
@@ -371,7 +399,7 @@
    return false;
  }
  
-@@ -222,179 +99,63 @@ base::i18n::LanguageTag GetGoogleLocale(
+@@ -255,179 +104,63 @@ base::i18n::LanguageTag GetGoogleLocale(
  
  GURL AppendGoogleLocaleParam(const GURL& url,
                               const std::string& application_locale) {
@@ -566,6 +594,28 @@
    return false;
  }
  
+@@ -435,21 +168,6 @@ const std::vector<std::string>& GetGoogl
+   static base::NoDestructor<std::vector<std::string>>
+       kGoogleRegisterableDomains([]() {
+         std::vector<std::string> domains;
+-        domains.reserve(kGoogleTlds.size());
+-        for (const FixedTld& tld : kGoogleTlds) {
+-          std::string domain = base::StrCat({"google.", std::string_view(tld)});
+-
+-          // The Google TLD list might contain domains that are not considered
+-          // to be registrable domains by net::registry_controlled_domains.
+-          if (GetDomainAndRegistry(domain,
+-                                   net::registry_controlled_domains::
+-                                       INCLUDE_PRIVATE_REGISTRIES) != domain) {
+-            continue;
+-          }
+-
+-          domains.push_back(domain);
+-        }
+-
+         return domains;
+       }());
+ 
 --- a/components/page_load_metrics/google/browser/google_url_util.cc
 +++ b/components/page_load_metrics/google/browser/google_url_util.cc
 @@ -16,40 +16,7 @@
@@ -588,7 +638,7 @@
 -  const std::string_view hostname = url.host();
 -  if (!registry_length.has_value() || *registry_length == 0 ||
 -      *registry_length >= hostname.length()) {
--    return std::nullopt;
+     return std::nullopt;
 -  }
 -
 -  // Removes the tld and the preceding dot.
@@ -601,7 +651,7 @@
 -
 -  if (!base::EndsWith(hostname_minus_registry, ".google",
 -                      base::CompareCase::INSENSITIVE_ASCII)) {
-     return std::nullopt;
+-    return std::nullopt;
 -  }
 -
 -  return std::string(hostname_minus_registry.substr(
@@ -622,7 +672,7 @@
  bool IsProbablyGoogleSearchUrl(const GURL& url) {
 --- a/components/search_engines/template_url.cc
 +++ b/components/search_engines/template_url.cc
-@@ -709,10 +709,7 @@ std::u16string TemplateURLRef::SearchTer
+@@ -714,10 +714,7 @@ std::u16string TemplateURLRef::SearchTer
  bool TemplateURLRef::HasGoogleBaseURLs(
      const SearchTermsData& search_terms_data) const {
    ParseIfNecessary(search_terms_data);
@@ -647,7 +697,7 @@
  namespace {
  
  // The result of checking whether a request to a URL should have variations
-@@ -124,16 +120,7 @@ URLValidationResult GetUrlValidationResu
+@@ -124,16 +120,7 @@ URLValidationResult GetUrlValidationResult(const GURL& url) {
  // rather than `headers`, to be exempted from CORS checks, and to avoid exposing
  // the header to service workers.
  bool ShouldAppendVariationsHeader(const GURL& url, InIncognito incognito) {
@@ -665,12 +715,12 @@
  }
  
  // Returns non-empty `std::string` if `variations_headers` has a header value
-@@ -141,19 +128,7 @@ bool ShouldAppendVariationsHeader(const
+@@ -141,19 +128,7 @@ bool ShouldAppendVariationsHeader(const GURL& url, InIncognito incognito) {
  std::optional<std::string> GetHeaderValue(
      const variations::mojom::VariationsHeaders* variations_headers,
      bool is_first_party_context) {
 -  if (!variations_headers) {
--    return std::nullopt;
+     return std::nullopt;
 -  }
 -
 -  const std::string& header = variations_headers->headers_map.at(
@@ -679,13 +729,13 @@
 -          : variations::mojom::GoogleWebVisibility::ANY);
 -  if (header.empty()) {
 -    // For the X-Client-Data header, only include non-empty variation IDs.
-     return std::nullopt;
+-    return std::nullopt;
 -  }
 -  return header;
  }
  
  // Returns true if the request is sent from a Google web property, i.e. from a
-@@ -289,15 +264,6 @@ bool AppendVariationsHeader(const GURL&
+@@ -289,15 +264,6 @@ bool AppendVariationsHeader(const GURL& url,
                              InIncognito incognito,
                              SignedIn signed_in,
                              network::ResourceRequest* request) {
@@ -701,7 +751,7 @@
    return false;
  }
  
-@@ -321,14 +287,6 @@ bool AppendVariationsHeaderWithCustomVal
+@@ -321,14 +287,6 @@ bool AppendVariationsHeaderWithCustomValue(
      const variations::mojom::VariationsHeaders* variations_headers,
      Owner owner,
      network::ResourceRequest* request) {
@@ -726,7 +776,7 @@
  }
  
  std::unique_ptr<network::SimpleURLLoader>
-@@ -400,28 +355,21 @@ CreateSimpleURLLoaderWithVariationsHeade
+@@ -400,28 +355,21 @@ CreateSimpleURLLoaderWithVariationsHeaderUnknownSignedIn(
  }
  
  bool HasVariationsHeader(const network::ResourceRequest& request) {
@@ -804,7 +854,7 @@
                                   IsFirstPartyContext(resource_request));
 --- a/net/base/url_util.cc
 +++ b/net/base/url_util.cc
-@@ -550,28 +550,6 @@ bool HasGoogleHost(const GURL& url) {
+@@ -549,28 +549,6 @@ bool HasGoogleHost(const GURL& url) {
  }
  
  bool IsGoogleHost(std::string_view host) {

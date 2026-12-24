@@ -1,6 +1,6 @@
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1750,6 +1750,7 @@ source_set("core") {
+@@ -1769,6 +1769,7 @@ source_set("core") {
          "//components/helium_services",
          "//third_party/winsparkle",
        ]
@@ -30,20 +30,20 @@
    'IDS_INSTALL_HIGHER_VERSION',
 --- a/chrome/tools/build/win/FILES.cfg
 +++ b/chrome/tools/build/win/FILES.cfg
-@@ -91,6 +91,13 @@ FILES = [
+@@ -90,6 +90,13 @@ FILES = [
+     'filegroup': ['default'],
      'optional': ['dev', 'official'],
    },
-   {
++  {
 +    # Helium elevated SYSTEM-side update applier (system-level installs only).
 +    'filename': 'helium_update_helper.exe',
 +    'buildtype': ['dev', 'official'],
 +    'filegroup': ['default'],
 +    'optional': ['dev', 'official'],
 +  },
-+  {
+   {
      'filename': '*.manifest',
      'buildtype': ['official'],
-     'filegroup': ['default'],
 --- a/infra/archive_config/win-archive-rel.json
 +++ b/infra/archive_config/win-archive-rel.json
 @@ -16,6 +16,7 @@

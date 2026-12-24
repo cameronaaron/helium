@@ -29,7 +29,7 @@
  
  namespace translate {
  namespace {
-@@ -78,6 +83,16 @@ TranslateManager::TranslateInitCallbackL
+@@ -78,6 +83,16 @@ TranslateManager::TranslateInitCallbackList* g_init_callback_list_ = nullptr;
  TranslateManager::LanguageDetectedCallbackList* g_detection_callback_list_ =
      nullptr;
  
@@ -46,7 +46,7 @@
  std::string GetForcedTranslateLanguage() {
    return base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
        switches::kForcedTranslateLanguage);
-@@ -202,7 +217,11 @@ bool TranslateManager::CanManuallyTransl
+@@ -202,7 +217,11 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
                                                      bool is_partial_translate) {
    bool can_translate = true;
  
@@ -59,7 +59,7 @@
      if (!menu_logging) {
        return false;
      }
-@@ -212,7 +231,7 @@ bool TranslateManager::CanManuallyTransl
+@@ -212,7 +231,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
      can_translate = false;
    }
  
@@ -68,7 +68,7 @@
        !::google_apis::HasAPIKeyConfigured()) {
      if (!menu_logging) {
        return false;
-@@ -440,8 +459,11 @@ void TranslateManager::TranslatePage(std
+@@ -440,8 +459,11 @@ void TranslateManager::TranslatePage(std::string_view original_source_lang,
    // it there. This way, it's obvious to the user that Chrome is remembering
    // their choice, they can remove it from the list, and they'll send that
    // language in the Accept-Language header, giving servers a chance to serve
@@ -82,7 +82,7 @@
  
    // Translation can be kicked by context menu against unsupported languages.
    // Unsupported language strings should be replaced with
-@@ -475,6 +497,32 @@ void TranslateManager::TranslatePage(std
+@@ -475,6 +497,32 @@ void TranslateManager::TranslatePage(std::string_view original_source_lang,
  
    GetActiveTranslateMetricsLogger()->LogTranslationStarted(translation_type);
  
@@ -115,7 +115,7 @@
    TranslateScript* script = TranslateDownloadManager::GetInstance()->script();
    DCHECK(script != nullptr);
  
-@@ -507,6 +555,10 @@ void TranslateManager::ShowUntranslatabl
+@@ -507,6 +555,10 @@ void TranslateManager::ShowUntranslatablePdfError(LanguageTag source_lang,
  }
  
  void TranslateManager::RevertTranslation() {
@@ -126,8 +126,8 @@
    // Do nothing if the page is not translated.
    if (!GetLanguageState()->IsPageTranslated()) {
      return;
-@@ -523,6 +575,97 @@ void TranslateManager::RevertTranslation
-   translate_client_->RevertPdfTranslation();
+@@ -536,6 +588,97 @@ void TranslateManager::CancelPendingTranslation() {
+   language_state_.set_translation_pending(false);
  }
  
 +void TranslateManager::DropTranslationPreparation() {
@@ -224,7 +224,7 @@
  void TranslateManager::DoTranslatePage(std::string_view translate_script,
                                         std::string_view source_lang,
                                         std::string_view target_lang) {
-@@ -807,7 +950,7 @@ void TranslateManager::SetIgnoreMissingK
+@@ -828,7 +971,7 @@ void TranslateManager::SetIgnoreMissingKeyForTesting(bool ignore) {
  // static
  bool TranslateManager::IsAvailable(const TranslatePrefs* prefs) {
    // These conditions mirror the conditions in InitiateTranslation.
@@ -233,7 +233,7 @@
            ::google_apis::HasAPIKeyConfigured()) &&
           prefs->IsOfferTranslateEnabled();
  }
-@@ -982,15 +1125,19 @@ void TranslateManager::FilterIsTranslate
+@@ -1003,15 +1146,19 @@ void TranslateManager::FilterIsTranslatePossible(
  
    // Also, skip if the connection is currently offline - initiation doesn't make
    // sense there, either.
@@ -278,9 +278,9 @@
  #include "components/translate/core/common/translate_errors.h"
  
  namespace language {
-@@ -162,6 +165,10 @@ class TranslateManager {
-   // Reverts the contents of the page to its original language.
-   void RevertTranslation();
+@@ -168,6 +171,10 @@ class TranslateManager {
+   // translated, and one that hasn't started yet won't start.
+   void CancelPendingTranslation();
  
 +  // Drops a translation that a TranslationProvider is still preparing, so it
 +  // doesn't start, e.g. because the page it was for is gone.
@@ -289,7 +289,7 @@
    // Global Callbacks
  
    // The three callbacks below (translate error, translate initialization, and
-@@ -255,6 +262,34 @@ class TranslateManager {
+@@ -261,6 +268,34 @@ class TranslateManager {
    bool CanManuallyTranslateInternal(bool menu_logging,
                                      bool is_partial_translate);
  
@@ -324,7 +324,7 @@
    // Sends a translation request to the TranslateDriver.
    void DoTranslatePage(std::string_view translate_script,
                         std::string_view source_lang,
-@@ -373,6 +408,11 @@ class TranslateManager {
+@@ -379,6 +414,11 @@ class TranslateManager {
    // Sequence number of the current page.
    int page_seq_no_;
  

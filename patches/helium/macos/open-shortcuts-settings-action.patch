@@ -33,18 +33,19 @@ Used by the keyboard shortcuts settings page to direct the user to macOS setting
              @"Proxies";
 --- a/chrome/browser/ui/webui/settings/mac_system_settings_handler.cc
 +++ b/chrome/browser/ui/webui/settings/mac_system_settings_handler.cc
-@@ -15,12 +15,24 @@ MacSystemSettingsHandler::~MacSystemSett
+@@ -14,6 +14,11 @@ MacSystemSettingsHandler::MacSystemSettingsHandler() = default;
+ MacSystemSettingsHandler::~MacSystemSettingsHandler() = default;
  
  void MacSystemSettingsHandler::RegisterMessages() {
-   web_ui()->RegisterMessageCallback(
++  web_ui()->RegisterMessageCallback(
 +      "openKeyboardShortcutsSettings",
 +      base::BindRepeating(
 +          &MacSystemSettingsHandler::HandleOpenKeyboardShortcutsSettings,
 +          base::Unretained(this)));
-+  web_ui()->RegisterMessageCallback(
+   web_ui()->RegisterMessageCallback(
        "openTrackpadGesturesSettings",
        base::BindRepeating(
-           &MacSystemSettingsHandler::HandleOpenTrackpadGesturesSettings,
+@@ -21,6 +26,13 @@ void MacSystemSettingsHandler::RegisterMessages() {
            base::Unretained(this)));
  }
  

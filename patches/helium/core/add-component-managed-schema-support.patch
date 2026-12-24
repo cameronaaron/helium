@@ -71,10 +71,12 @@
  
  using extensions::manifest_keys::kStorageManagedSchema;
  
-@@ -34,6 +37,33 @@ StorageSchemaManifestHandler::~StorageSc
+@@ -32,6 +35,33 @@ StorageSchemaManifestHandler::StorageSchemaManifestHandler() = default;
  
- // static
- base::expected<policy::Schema, std::string>
+ StorageSchemaManifestHandler::~StorageSchemaManifestHandler() = default;
+ 
++// static
++base::expected<policy::Schema, std::string>
 +StorageSchemaManifestHandler::GetComponentSchema(const Extension* extension) {
 +  auto* manager =
 +      extensions::ExtensionsBrowserClient::Get()->GetComponentExtensionResourceManager();
@@ -100,11 +102,9 @@
 +  return policy::Schema::Parse(rb.LoadDataResourceString(resource_id));
 +}
 +
-+// static
-+base::expected<policy::Schema, std::string>
+ // static
+ base::expected<policy::Schema, std::string>
  StorageSchemaManifestHandler::GetSchema(const Extension* extension) {
-   std::string path;
-   if (const std::string* temp =
 --- a/chrome/common/extensions/api/storage/storage_schema_manifest_handler.h
 +++ b/chrome/common/extensions/api/storage/storage_schema_manifest_handler.h
 @@ -29,6 +29,8 @@ class StorageSchemaManifestHandler : pub
@@ -118,7 +118,7 @@
  
 --- a/chrome/common/extensions/BUILD.gn
 +++ b/chrome/common/extensions/BUILD.gn
-@@ -84,6 +84,7 @@ source_set("extensions") {
+@@ -88,6 +88,7 @@ source_set("extensions") {
      "//components/url_formatter",
      "//components/version_info",
      "//extensions:extensions_resources",
@@ -126,7 +126,7 @@
      "//extensions/common",
      "//extensions/common:common_constants",
      "//extensions/common:core_api_provider",
-@@ -91,6 +92,7 @@ source_set("extensions") {
+@@ -95,6 +96,7 @@ source_set("extensions") {
      "//extensions/strings",
      "//ui/gfx/geometry",
      "//ui/message_center/public/cpp",

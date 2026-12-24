@@ -24,7 +24,7 @@
  #define IDC_ADD_NEW_TAB_TO_GROUP      34100
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -10065,6 +10065,51 @@ Keep your key file in a safe place. You
+@@ -9936,6 +9936,51 @@ Keep your key file in a safe place. You
          Use the split view menu to switch between side by side and stacked layouts.
        </message>
  
@@ -86,7 +86,7 @@
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
  #include "chrome/browser/ui/tabs/tab_strip_user_gesture_details.h"
-@@ -314,6 +315,8 @@ void ToggleContextualTasksSidePanelZeroS
+@@ -324,6 +325,8 @@ void ToggleContextualTasksSidePanelZeroS
  void ToggleVerticalTabs(BrowserWindowInterface* browser);
  void ToggleVerticalTabsExpandOnHover(BrowserWindowInterface* browser);
  void ToggleCollapseVerticalTabs(BrowserWindowInterface* browser);
@@ -97,7 +97,7 @@
  void Zoom(BrowserWindowInterface* browser, content::PageZoom zoom);
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -92,6 +92,7 @@
+@@ -95,6 +95,7 @@
  #include "chrome/browser/ui/find_bar/find_bar.h"
  #include "chrome/browser/ui/find_bar/find_bar_controller.h"
  #include "chrome/browser/ui/focus/browser_focus_controller.h"
@@ -105,7 +105,7 @@
  #include "chrome/browser/ui/intent_picker_tab_helper.h"
  #include "chrome/browser/ui/lens/lens_search_controller.h"
  #include "chrome/browser/ui/location_bar/location_bar.h"
-@@ -2661,6 +2662,20 @@ void ToggleCollapseVerticalTabs(BrowserW
+@@ -2727,6 +2728,20 @@ void ToggleCollapseVerticalTabs(BrowserW
    controller->RequestCollapse(collapse);
  }
  
@@ -128,29 +128,7 @@
        browser->GetTabStripModel()->GetActiveWebContents();
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -900,6 +900,21 @@ void BrowserCommandController::HandleCom
-     case IDC_NAME_WINDOW:
-       PromptToNameWindow(browser_);
-       break;
-+    case IDC_BROWSER_LAYOUT_CLASSIC:
-+      SetBrowserLayout(browser_, HeliumLayoutType::kClassic);
-+      break;
-+    case IDC_BROWSER_LAYOUT_DYNAMIC:
-+      SetBrowserLayout(browser_, HeliumLayoutType::kDynamic);
-+      break;
-+    case IDC_BROWSER_LAYOUT_COMPACT:
-+      SetBrowserLayout(browser_, HeliumLayoutType::kCompact);
-+      break;
-+    case IDC_BROWSER_LAYOUT_VERTICAL:
-+      SetBrowserLayout(browser_, HeliumLayoutType::kVertical);
-+      break;
-+    case IDC_BROWSER_LAYOUT_VERTICAL_RIGHT:
-+      ToggleVerticalTabStripRightAligned(browser_);
-+      break;
- 
- #if BUILDFLAG(IS_CHROMEOS)
-     case IDC_TAKE_SCREENSHOT:
-@@ -1863,6 +1878,15 @@ void BrowserCommandController::InitComma
+@@ -716,6 +716,15 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(IDC_BROWSE_SKILLS, true);
    command_updater_->UpdateCommandEnabled(IDC_CONTEXTUAL_TASKS_MENU, true);
  
@@ -200,7 +178,7 @@
  #include "chrome/browser/ui/toolbar/app_menu_model.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/web_applications/app_browser_controller.h"
-@@ -89,14 +89,6 @@ bool IsLockedForOnTask(BrowserWindowInte
+@@ -88,14 +88,6 @@ bool IsLockedForOnTask(BrowserWindowInte
  
  }  // namespace
  
@@ -215,7 +193,7 @@
  SystemMenuModelBuilder::SystemMenuModelBuilder(
      ui::AcceleratorProvider* provider,
      BrowserWindowInterface* browser)
-@@ -190,6 +182,29 @@ void SystemMenuModelBuilder::BuildSystem
+@@ -189,6 +181,29 @@ void SystemMenuModelBuilder::BuildSystem
  
    if (!browser()->GetProfile()->IsOffTheRecord()) {
      model->AddSeparator(ui::NORMAL_SEPARATOR);
@@ -245,7 +223,7 @@
      model->AddItemWithStringId(IDC_SHOW_CUSTOMIZE_CHROME_SIDE_PANEL,
                                 IDS_SHOW_CUSTOMIZE_CHROME_SIDE_PANEL);
    }
-@@ -208,70 +223,6 @@ void SystemMenuModelBuilder::BuildSystem
+@@ -207,70 +222,6 @@ void SystemMenuModelBuilder::BuildSystem
    }
  #endif  // BUILDFLAG(IS_WIN)
  
@@ -361,7 +339,7 @@
    return false;
  }
  
-@@ -120,6 +149,13 @@ bool SystemMenuModelDelegate::IsCommandI
+@@ -127,6 +156,13 @@ bool SystemMenuModelDelegate::IsCommandI
      }
      return false;
    }
@@ -377,7 +355,7 @@
  
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
-@@ -1519,6 +1519,7 @@ source_set("system_menu_model_delegate_i
+@@ -1527,6 +1527,7 @@ source_set("system_menu_model_delegate_i
      "//chrome/browser/ui:browser_window_header",
      "//chrome/browser/ui:ui_features",
      "//chrome/browser/ui/browser_window",
@@ -385,7 +363,7 @@
      "//chrome/browser/ui/tabs",
      "//chrome/browser/ui/tabs:features",
      "//chrome/browser/ui/tabs:tab_strip",
-@@ -2139,6 +2140,7 @@ source_set("system_menu_model_builder_im
+@@ -2147,6 +2148,7 @@ source_set("system_menu_model_builder_im
      "//chrome/browser/ui:browser_window_header",
      "//chrome/browser/ui:ui_features",
      "//chrome/browser/ui/browser_window",
@@ -393,3 +371,95 @@
      "//chrome/browser/ui/immersive:immersive_mode_controller",
      "//chrome/browser/ui/tabs",
      "//chrome/browser/ui/tabs:features",
+--- a/chrome/browser/ui/actions/chrome_action_id.h
++++ b/chrome/browser/ui/actions/chrome_action_id.h
+@@ -428,7 +428,13 @@
+ #define HELIUM_ACTION_IDS \
+   E(kActionHeliumServicesOpen, IDC_HELIUM_SERVICES_OPEN) \
+   E(kActionCopyOrInspectShortcut, IDC_COPY_OR_INSPECT_SHORTCUT) \
+-  E(kActionForcePaste, IDC_FORCE_PASTE)
++  E(kActionForcePaste, IDC_FORCE_PASTE) \
++  E(kActionBrowserLayoutClassic, IDC_BROWSER_LAYOUT_CLASSIC) \
++  E(kActionBrowserLayoutDynamic, IDC_BROWSER_LAYOUT_DYNAMIC) \
++  E(kActionBrowserLayoutCompact, IDC_BROWSER_LAYOUT_COMPACT) \
++  E(kActionBrowserLayoutVertical, IDC_BROWSER_LAYOUT_VERTICAL) \
++  E(kActionBrowserLayoutVerticalRight, IDC_BROWSER_LAYOUT_VERTICAL_RIGHT) \
++  E(kActionBrowserLayoutSubmenu, IDC_BROWSER_LAYOUT_MENU)
+ 
+ #define CHROME_ACTION_IDS \
+     CHROME_COMMON_ACTION_IDS \
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -5357,6 +5357,72 @@ void BrowserActions::InitializeHeliumActions() {
+               bwi))
+           .SetActionId(kActionForcePaste)
+           .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                chrome::SetBrowserLayout(bwi, HeliumLayoutType::kClassic);
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutClassic)
++          .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                chrome::SetBrowserLayout(bwi, HeliumLayoutType::kDynamic);
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutDynamic)
++          .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                chrome::SetBrowserLayout(bwi, HeliumLayoutType::kCompact);
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutCompact)
++          .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                chrome::SetBrowserLayout(bwi, HeliumLayoutType::kVertical);
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutVertical)
++          .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++                chrome::ToggleVerticalTabStripRightAligned(bwi);
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutVerticalRight)
++          .Build());
++
++  root_action_item_->AddChild(
++      actions::ActionItem::Builder(
++          base::BindRepeating(
++              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
++                 actions::ActionInvocationContext context) {
++
++              },
++              bwi))
++          .SetActionId(kActionBrowserLayoutSubmenu)
++          .Build());
+ }
+ 
+ void BrowserActions::InitializeSubmenuActions() {

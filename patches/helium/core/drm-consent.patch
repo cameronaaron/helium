@@ -1,6 +1,6 @@
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -1244,6 +1244,14 @@ inline constexpr char kStaticStorageQuot
+@@ -1252,6 +1252,14 @@ inline constexpr char kStaticStorageQuot
  // *************** LOCAL STATE ***************
  // These are attached to the machine/installation
  
@@ -17,21 +17,21 @@
      "media.audio_input_stream_last_time_created";
 --- a/components/content_settings/core/common/content_settings_types.mojom
 +++ b/components/content_settings/core/common/content_settings_types.mojom
-@@ -464,5 +464,8 @@ enum ContentSettingsType {
-   // Website setting which stores per-site dismissal metadata for the WebAuthn
-   // ambient sign-in prompt.
-   WEBAUTHN_AMBIENT_SIGNIN_DATA,
-+
+@@ -466,5 +466,7 @@ enum ContentSettingsType {
+   // or prompt.
+   // https://w3c.github.io/webauthn/#sctn-remote-client-data-json-extension
+   PUBLIC_KEY_CREDENTIALS_REMOTE_CLIENT_DATA_JSON,
 +  // Permission to use the Widevine CDM.
 +  HELIUM_DRM,
  };
  // LINT.ThenChange(//components/content_settings/core/common/content_settings_uma_constants.h:kContentSettingsTypeToHistogramValue)
 --- a/components/content_settings/core/browser/content_settings_registry.cc
 +++ b/components/content_settings/core/browser/content_settings_registry.cc
-@@ -820,6 +820,14 @@ void ContentSettingsRegistry::Init() {
-            ContentSettingsInfo::INHERIT_IN_INCOGNITO,
-            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
- 
+@@ -845,6 +845,15 @@ void ContentSettingsRegistry::Init() {
+            WebsiteSettingsRegistry::DESKTOP,
+            ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
+            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
++
 +  Register(ContentSettingsType::HELIUM_DRM, "helium-drm", CONTENT_SETTING_ASK,
 +           WebsiteSettingsInfo::UNSYNCABLE, /*allowlisted_primary_schemes=*/{},
 +           {CONTENT_SETTING_ALLOW, CONTENT_SETTING_BLOCK, CONTENT_SETTING_ASK},
@@ -56,17 +56,17 @@
          // for linear histograms.
 --- a/tools/metrics/histograms/enums.xml
 +++ b/tools/metrics/histograms/enums.xml
-@@ -2409,6 +2409,7 @@ Called by update_net_error_codes.py.-->
-   <int value="146" label="Inline cue menu"/>
+@@ -2390,6 +2390,7 @@ Called by update_net_error_codes.py.-->
    <int value="147" label="Suspicious site warning data"/>
    <int value="148" label="WebAuthn ambient sign-in data"/>
+   <int value="149" label="WebAuthn remoteClientDataJSON extension"/>
 +  <int value="999" label="Helium DRM"/>
    <int value="1000" label="Helium Noise"/>
  </enum>
  
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1158,6 +1158,7 @@ source_set("core") {
+@@ -1164,6 +1164,7 @@ source_set("core") {
      "//chrome/browser/lookalikes",
      "//chrome/browser/media",
      "//chrome/browser/media:audio_process_ml_model_forwarder",
@@ -117,7 +117,7 @@
      "audio_process_ml_model_forwarder.cc",
 --- a/components/component_updater/component_updater_service.h
 +++ b/components/component_updater/component_updater_service.h
-@@ -253,6 +253,7 @@ class OnDemandUpdater {
+@@ -228,6 +228,7 @@ class OnDemandUpdater {
  #endif  // BUILDFLAG(IS_CHROMEOS)
    friend class IwaKeyDistributionComponentInstallerPolicy;
    friend class PlatformRuntimeComponentInstallerPolicy;
@@ -127,7 +127,7 @@
  
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
-@@ -100,7 +100,10 @@ source_set("component_updater") {
+@@ -101,7 +101,10 @@ source_set("component_updater") {
    }
  
    if (enable_library_cdms && enable_widevine && enable_widevine_cdm_component) {
@@ -139,7 +139,7 @@
    }
  
    if (chrome_root_store_supported) {
-@@ -294,7 +297,10 @@ source_set("impl") {
+@@ -298,7 +301,10 @@ source_set("impl") {
    }
  
    if (enable_library_cdms && enable_widevine && enable_widevine_cdm_component) {
@@ -329,7 +329,7 @@
  }  // namespace component_updater
 --- a/content/public/browser/content_browser_client.cc
 +++ b/content/public/browser/content_browser_client.cc
-@@ -823,6 +823,13 @@ bool ContentBrowserClient::ShouldUseDefa
+@@ -804,6 +804,13 @@ bool ContentBrowserClient::ShouldUseDefa
    return false;
  }
  
@@ -345,7 +345,7 @@
  }
 --- a/content/public/browser/content_browser_client.h
 +++ b/content/public/browser/content_browser_client.h
-@@ -1285,6 +1285,15 @@ class CONTENT_EXPORT ContentBrowserClien
+@@ -1267,6 +1267,15 @@ class CONTENT_EXPORT ContentBrowserClien
        net::ClientCertIdentityList client_certs,
        std::unique_ptr<ClientCertificateDelegate> delegate);
  
@@ -371,7 +371,7 @@
  #include "chrome/browser/media/media_engagement_service.h"
  #include "chrome/browser/media/prefs/capture_device_ranking.h"
  #include "chrome/browser/media/router/media_router_feature.h"
-@@ -1632,6 +1633,8 @@ ChromeContentBrowserClient::~ChromeConte
+@@ -1755,6 +1756,8 @@ ChromeContentBrowserClient::~ChromeConte
  // static
  void ChromeContentBrowserClient::RegisterLocalStatePrefs(
      PrefRegistrySimple* registry) {
@@ -380,7 +380,7 @@
    registry->RegisterFilePathPref(prefs::kDiskCacheDir, base::FilePath());
    registry->RegisterIntegerPref(prefs::kDiskCacheSize, 0);
    registry->RegisterStringPref(prefs::kIsolateOrigins, std::string());
-@@ -4433,6 +4436,11 @@ base::OnceClosure ChromeContentBrowserCl
+@@ -4516,6 +4519,11 @@ base::OnceClosure ChromeContentBrowserCl
                                            std::move(delegate));
  }
  
@@ -394,7 +394,7 @@
  }
 --- a/chrome/browser/chrome_content_browser_client.h
 +++ b/chrome/browser/chrome_content_browser_client.h
-@@ -506,6 +506,7 @@ class ChromeContentBrowserClient : publi
+@@ -505,6 +505,7 @@ class ChromeContentBrowserClient : publi
        net::SSLCertRequestInfo* cert_request_info,
        net::ClientCertIdentityList client_certs,
        std::unique_ptr<content::ClientCertificateDelegate> delegate) override;
@@ -412,10 +412,10 @@
  #include "chrome/browser/browser_process_impl.h"
  #include "chrome/browser/chrome_content_browser_client.h"
  #include "chrome/browser/component_updater/component_updater_prefs.h"
-@@ -3265,6 +3266,21 @@ void MigrateObsoleteProfilePrefs(PrefSer
-   // Added 11/2026.
-   profile_prefs->ClearPref(kGlicPromotionSourceCohort);
+@@ -3348,6 +3349,20 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
  
+   // Added 11/2026.
+   profile_prefs->ClearPref(kLomProfileId);
 +  // Added 12/2026. Protected content became a browser-wide setting in Helium,
 +  // which replaces the profile one. It starts out off if a profile had turned
 +  // it off, unless the user has already chosen the browser-wide setting or
@@ -430,10 +430,9 @@
 +      local_state->SetBoolean(prefs::kHeliumProtectedContentEnabled, false);
 +    }
 +  }
-+
+ 
    // Please don't delete the following line. It is used by PRESUBMIT.py.
    // END_MIGRATE_OBSOLETE_PROFILE_PREFS
- 
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
 @@ -70,6 +70,7 @@
@@ -444,7 +443,7 @@
  #include "chrome/browser/media/router/providers/cast/dual_media_sink_service.h"
  #include "chrome/browser/media/webrtc/webrtc_event_log_manager.h"
  #include "chrome/browser/media/webrtc/webrtc_log_uploader.h"
-@@ -526,6 +527,9 @@ void BrowserProcessImpl::Init() {
+@@ -515,6 +516,9 @@ void BrowserProcessImpl::Init() {
  
    MigrateObsoleteLocalStatePrefs(local_state());
    pref_change_registrar_.Init(local_state());
@@ -452,11 +451,11 @@
 +      prefs::kHeliumProtectedContentEnabled,
 +      base::BindRepeating(&helium::OnProtectedContentChanged));
  
- #if BUILDFLAG(IS_ANDROID)
-   chrome_browser_prefs::OnLocalStatePrefsLoaded();
+   // Initialize the notification for the default browser setting policy.
+   pref_change_registrar_.Add(
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
-@@ -158,9 +158,6 @@ void UpdateFromSystemSettings(blink::Ren
+@@ -156,9 +156,6 @@ void UpdateFromSystemSettings(blink::Ren
        pref_service->GetBoolean(prefs::kEnableDoNotTrack);
    prefs->enable_global_privacy_control =
        pref_service->GetBoolean(prefs::kHeliumGlobalPrivacyControl);
@@ -466,7 +465,7 @@
    prefs->webrtc_ip_handling_policy = blink::ToWebRTCIPHandlingPolicy(
        pref_service->GetString(prefs::kWebRTCIPHandlingPolicy));
  
-@@ -234,6 +231,9 @@ void UpdateFromSystemSettings(blink::Ren
+@@ -217,6 +214,9 @@ void UpdateFromSystemSettings(blink::Ren
  
      prefs->explicitly_allowed_network_ports =
          ConvertExplicitlyAllowedNetworkPortsPref(local_state);
@@ -478,7 +477,7 @@
    prefs->view_source_line_wrap_enabled =
 --- a/chrome/browser/ui/prefs/pref_watcher.cc
 +++ b/chrome/browser/ui/prefs/pref_watcher.cc
-@@ -140,8 +140,6 @@ PrefWatcher::PrefWatcher(Profile* profil
+@@ -139,8 +139,6 @@ PrefWatcher::PrefWatcher(Profile* profil
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kEnableReferrers,
                                       renderer_callback);
@@ -487,7 +486,7 @@
    profile_pref_change_registrar_.Add(prefs::kWebRTCIPHandlingPolicy,
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kWebRTCIPHandlingUrl,
-@@ -188,6 +186,8 @@ PrefWatcher::PrefWatcher(Profile* profil
+@@ -182,6 +180,8 @@ PrefWatcher::PrefWatcher(Profile* profil
                                             renderer_callback);
      local_state_pref_change_registrar_.Add(
          prefs::kExplicitlyAllowedNetworkPorts, renderer_callback);
@@ -498,10 +497,10 @@
  
 --- a/media/mojo/mojom/key_system_support.mojom
 +++ b/media/mojo/mojom/key_system_support.mojom
-@@ -81,4 +81,9 @@ interface KeySystemSupport {
-   // browser process because the render process is sandboxed. KeySystemSupport
-   // clients run in the renderer process.
-   SetObserver(pending_remote<KeySystemSupportObserver> observer);
+@@ -88,4 +88,9 @@ interface KeySystemSupport {
+   // renderer and is only matched against browser-registered CDMs; unknown or
+   // already-requested key systems are ignored.
+   RequestKeySystemCapabilities(string key_system);
 +
 +  // Called when the document asks for Widevine, which is only in its
 +  // capabilities once the user allows it. The browser may ask the user, but
@@ -522,7 +521,7 @@
  
  namespace content {
  
-@@ -59,6 +62,11 @@ void KeySystemSupportImpl::Bind(
+@@ -64,6 +67,11 @@ void KeySystemSupportImpl::Bind(
    key_system_support_receiver_.Bind(std::move(receiver));
  }
  
@@ -534,7 +533,7 @@
  void KeySystemSupportImpl::SetObserver(
      mojo::PendingRemote<media::mojom::KeySystemSupportObserver> observer) {
    DVLOG(3) << __func__;
-@@ -229,13 +237,24 @@ void KeySystemSupportImpl::OnKeySystemCa
+@@ -245,13 +253,24 @@ void KeySystemSupportImpl::OnKeySystemCa
    CHECK(IsValidKeySystemCapabilities(key_system_capabilities),
          base::NotFatalUntil::M160);
  
@@ -562,15 +561,15 @@
    observer_remote_->OnKeySystemSupportUpdated(key_system_capabilities_.value());
 --- a/content/browser/media/key_system_support_impl.h
 +++ b/content/browser/media/key_system_support_impl.h
-@@ -53,6 +53,7 @@ class CONTENT_EXPORT KeySystemSupportImp
-   // media::mojom::KeySystemSupport implementation.
+@@ -61,6 +61,7 @@ class CONTENT_EXPORT KeySystemSupportImpl final
    void SetObserver(mojo::PendingRemote<media::mojom::KeySystemSupportObserver>
                         observer) final;
+   void RequestKeySystemCapabilities(const std::string& key_system) final;
 +  void RequestWidevineAccess() final;
  
   private:
    friend class KeySystemSupportImplTest;
-@@ -83,6 +84,10 @@ class CONTENT_EXPORT KeySystemSupportImp
+@@ -91,6 +92,10 @@ class CONTENT_EXPORT KeySystemSupportImpl final
    void OnKeySystemCapabilitiesUpdated(
        KeySystemCapabilities key_system_capabilities);
  
@@ -579,8 +578,8 @@
 +  bool has_widevine_ = false;
 +
    GetKeySystemCapabilitiesUpdateCB get_support_cb_for_testing_;
+   RequestKeySystemCapabilitiesCB request_cb_for_testing_;
    mojo::Receiver<KeySystemSupport> key_system_support_receiver_{this};
-   mojo::Remote<media::mojom::KeySystemSupportObserver> observer_remote_;
 --- a/content/browser/media/media_interface_proxy.cc
 +++ b/content/browser/media/media_interface_proxy.cc
 @@ -24,7 +24,9 @@
@@ -593,17 +592,17 @@
  #include "content/public/browser/media_service.h"
  #include "content/public/browser/render_frame_host.h"
  #include "content/public/browser/security_principal.h"
-@@ -42,6 +44,7 @@
- #include "media/mojo/mojom/renderer_extensions.mojom.h"
+@@ -43,6 +45,7 @@
  #include "mojo/public/cpp/bindings/callback_helpers.h"
  #include "mojo/public/cpp/bindings/remote_set.h"
+ #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom.h"
 +#include "third_party/widevine/cdm/widevine_cdm_common.h"
  
  #if BUILDFLAG(ENABLE_CDM_PROVISION_FETCHER)
  #include "content/browser/media/provision_fetcher_impl.h"
-@@ -546,6 +549,20 @@ void MediaInterfaceProxy::CreateCdm(cons
-   CHECK(thread_checker_.CalledOnValidThread(), base::NotFatalUntil::M160);
-   DVLOG(1) << __func__ << ": cdm_config=" << cdm_config;
+@@ -567,6 +570,20 @@ void MediaInterfaceProxy::CreateCdm(const media::CdmConfig& cdm_config,
+     return;
+   }
  
 +  // The renderer refuses these configurations, but it may be compromised, or
 +  // the document may have selected one before the user changed the setting.
@@ -624,7 +623,7 @@
    bool enable_cdm_factory_daemon = true;
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
-@@ -353,6 +353,7 @@ source_set("browser") {
+@@ -350,6 +350,7 @@ source_set("browser") {
      "//third_party/sqlite",
      "//components/ungoogled:ungoogled_switches",
      "//third_party/webrtc_overrides:webrtc_component",
@@ -644,7 +643,7 @@
    # Allow non-browser Chrome OS code to be used.
 --- a/content/public/renderer/key_system_support.cc
 +++ b/content/public/renderer/key_system_support.cc
-@@ -35,9 +35,11 @@ class KeySystemSupportObserverImpl
+@@ -34,9 +34,11 @@ class KeySystemSupportObserverImpl
   public:
    KeySystemSupportObserverImpl(
        media::KeySystemSupportCB cb,
@@ -656,7 +655,7 @@
          receiver_(this, std::move(receiver), std::move(task_runner)) {
      // base::Unretained is safe because `this` owns `receiver_`.
      receiver_.set_disconnect_handler(base::BindOnce(
-@@ -49,6 +51,11 @@ class KeySystemSupportObserverImpl
+@@ -48,6 +50,11 @@ class KeySystemSupportObserverImpl
        delete;
    ~KeySystemSupportObserverImpl() override = default;
  
@@ -668,7 +667,7 @@
    // media::mojom::KeySystemSupportObserver
    void OnKeySystemSupportUpdated(
        const KeySystemCapabilities& key_system_capabilities) final {
-@@ -69,6 +76,7 @@ class KeySystemSupportObserverImpl
+@@ -68,6 +75,7 @@ class KeySystemSupportObserverImpl
    }
  
    media::KeySystemSupportCB key_system_support_cb_;
@@ -676,8 +675,8 @@
    // The last capabilities received from the browser.
    KeySystemCapabilities key_system_capabilities_;
    mojo::Receiver<media::mojom::KeySystemSupportObserver> receiver_;
-@@ -91,14 +99,12 @@ ObserveKeySystemSupportUpdate(content::R
-       key_system_support.BindNewPipeAndPassReceiver(task_runner));
+@@ -88,14 +96,12 @@ ObserveKeySystemSupportUpdate(content::RenderFrame* render_frame,
+       impl->BindKeySystemSupport();
  
    mojo::PendingRemote<media::mojom::KeySystemSupportObserver> observer_remote;
 -  std::unique_ptr<media::KeySystemSupportRegistration>
@@ -708,7 +707,7 @@
  }  // namespace media
 --- a/media/base/key_systems_impl.cc
 +++ b/media/base/key_systems_impl.cc
-@@ -24,6 +24,7 @@
+@@ -26,6 +26,7 @@
  #include "media/base/mime_util.h"
  #include "media/cdm/clear_key_cdm_common.h"
  #include "media/media_buildflags.h"
@@ -716,9 +715,9 @@
  
  namespace media {
  
-@@ -259,6 +260,12 @@ void KeySystemsImpl::UpdateIfNeeded(cons
-                                     base::OnceClosure done_cb) {
-   DCHECK(thread_checker_.CalledOnValidThread());
+@@ -310,6 +311,12 @@ void KeySystemsImpl::UpdateIfNeeded(const std::string& key_system,
+     request_key_system_capabilities_cb_.Run(key_system);
+   }
  
 +  // The browser may ask the user to allow Widevine. Until then, it is missing
 +  // from the capabilities, like on a site that is blocked.
@@ -726,7 +725,7 @@
 +    key_system_support_registration_->RequestWidevineAccess();
 +  }
 +
-   if (has_updated_ && !IsKeySystemPending(key_system)) {
+   if (!awaiting_initial_update_ && !IsKeySystemPending(key_system)) {
      std::move(done_cb).Run();
      return;
 --- a/third_party/blink/renderer/platform/media/key_system_config_selector.cc

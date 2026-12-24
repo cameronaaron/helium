@@ -1,6 +1,6 @@
 --- a/ui/webui/resources/cr_components/theme_color_picker/theme_color_picker.html.ts
 +++ b/ui/webui/resources/cr_components/theme_color_picker/theme_color_picker.html.ts
-@@ -12,17 +12,6 @@ export function getHtml(this: ThemeColor
+@@ -12,17 +12,6 @@ export function getHtml(this: ThemeColorPickerElement) {
  <!-- TODO(crbug.com/40881996): Make grid adaptive. -->
  <cr-grid columns="${this.columns}" role="radiogroup"
      aria-label="${this.i18n('colorsContainerLabel')}">
@@ -12,7 +12,7 @@
 -      aria-label="${this.i18n('defaultColorName')}" role="radio"
 -      ?checked="${this.isDefaultColorSelected_}"
 -      aria-checked="${this.isDefaultColorSelected_}"
--      tabindex="${this.tabIndex_(this.isDefaultColorSelected_)}"
+-      tabindex="${this.defaultColorTabIndex_()}"
 -      @click="${this.onDefaultColorClick_}">
 -  </cr-theme-color>
    <cr-theme-color id="greyDefaultColor"
@@ -20,7 +20,7 @@
        .baseColor="${this.greyDefaultColor_.base}"
 --- a/chrome/browser/themes/theme_service.cc
 +++ b/chrome/browser/themes/theme_service.cc
-@@ -400,6 +400,12 @@ void ThemeService::Init() {
+@@ -389,6 +389,12 @@ void ThemeService::Init() {
  #endif
    }
  
@@ -33,7 +33,7 @@
    InitFromPrefs();
  
    // ThemeObserver should be constructed before calling
-@@ -531,6 +537,8 @@ void ThemeService::UseDefaultTheme() {
+@@ -520,6 +526,8 @@ void ThemeService::UseDefaultTheme() {
    }
  
    ClearThemeData(/*reset_all_settings=*/true);

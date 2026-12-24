@@ -372,7 +372,7 @@
    METADATA_HEADER(ToastView, views::BubbleDialogDelegateView)
  
   public:
-@@ -62,7 +62,7 @@ class ToastView : public views::BubbleDi
+@@ -62,7 +62,7 @@ class ToastView : public views::BubbleDialogDelegateView,
        const std::u16string& toast_text,
        const gfx::VectorIcon& icon,
        std::optional<ui::ImageModel> image_override,
@@ -381,7 +381,7 @@
        base::RepeatingCallback<void(ToastCloseReason)> on_toast_close_callback);
    ToastView(
        views::View* anchor_view,
-@@ -92,11 +92,13 @@ class ToastView : public views::BubbleDi
+@@ -92,11 +92,13 @@ class ToastView : public views::BubbleDialogDelegateView,
    // views::BubbleDialogDelegateView::CreateBubble).
    void AddThrobber();
  
@@ -398,7 +398,7 @@
  
    void AnimateIn();
  
-@@ -104,7 +106,7 @@ class ToastView : public views::BubbleDi
+@@ -104,7 +106,7 @@ class ToastView : public views::BubbleDialogDelegateView,
    void Close(ToastCloseReason close_reason);
  
    void UpdateRenderToastOverWebContentsAndPaint(
@@ -407,17 +407,17 @@
  
    views::Label* label_for_testing() { return label_; }
    views::MdTextButton* action_button_for_testing() { return action_button_; }
-@@ -117,9 +119,6 @@ class ToastView : public views::BubbleDi
-   }
+@@ -118,9 +120,6 @@ class ToastView : public views::BubbleDialogDelegateView,
    views::ImageView* icon_view_for_testing() { return icon_view_; }
    views::Throbber* throbber_for_testing() { return throbber_; }
+   ui::MenuModel* menu_model_for_testing() { return menu_model_.get(); }
 -  gfx::LinearAnimation& height_animation_for_testing() {
 -    return height_animation_;
 -  }
  
    // Gets the icon/image size from the layout provider.
    static int GetIconSize();
-@@ -138,15 +137,6 @@ class ToastView : public views::BubbleDi
+@@ -139,15 +138,6 @@ class ToastView : public views::BubbleDialogDelegateView,
    // Resets `menu_runner_` and removes the highlight from the menu button.
    void OnMenuClosed();
  

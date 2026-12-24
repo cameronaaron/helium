@@ -22,7 +22,7 @@
          private ripple_: CrRippleElement|null = null;
 --- a/ui/webui/resources/cr_elements/cr_ripple/cr_ripple.ts
 +++ b/ui/webui/resources/cr_elements/cr_ripple/cr_ripple.ts
-@@ -38,7 +38,7 @@ export class CrRippleElement extends CrL
+@@ -38,7 +38,7 @@ export class CrRippleElement extends CrLitElement {
  
    accessor holdDown: boolean = false;
    accessor recenters: boolean = false;
@@ -30,4 +30,4 @@
 +  accessor noink: boolean = true;
  
    private ripples_: Element[] = [];
-   private eventTracker_: EventTracker = new EventTracker();
+   // Track `Animation` instances explicitly because `ripple.getAnimations()`

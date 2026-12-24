@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/views/frame/multi_contents_view.h
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.h
-@@ -63,10 +63,7 @@ class MultiContentsView
+@@ -64,10 +64,7 @@ class MultiContentsView
      int end = 0;
    };
  
@@ -12,7 +12,7 @@
  
    MultiContentsView(BrowserView* browser_view,
                      std::unique_ptr<MultiContentsViewDelegate> delegate);
-@@ -174,6 +171,8 @@ class MultiContentsView
+@@ -175,6 +172,8 @@ class MultiContentsView
    // views::View:
    void OnThemeChanged() override;
  
@@ -42,7 +42,7 @@
  int MultiContentsView::GetInactiveIndex() const {
    return active_index_ == 0 ? 1 : 0;
  }
-@@ -795,16 +800,37 @@ int MultiContentsView::GetMinViewSize(gf
+@@ -808,16 +813,37 @@ int MultiContentsView::GetMinViewSize(gf
  }
  
  void MultiContentsView::UpdateContentsBorderAndOverlay() {
@@ -85,7 +85,7 @@
    }
  }
  
-@@ -847,6 +873,9 @@ void MultiContentsView::SetShouldShowTop
+@@ -860,6 +886,9 @@ void MultiContentsView::SetShouldShowTop
      return;
    }
    contents_separators_.should_show_top = should_show;
@@ -95,7 +95,7 @@
    // This can be called during BrowserView layout, so protect against creating a
    // layout loop.
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
-@@ -857,6 +886,9 @@ void MultiContentsView::SetSplitViewInse
+@@ -870,6 +899,9 @@ void MultiContentsView::SetSplitViewInse
      return;
    }
    split_view_insets_ = insets;
@@ -107,7 +107,7 @@
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -2468,6 +2468,8 @@ void BrowserView::FullscreenStateChanged
+@@ -2262,6 +2262,8 @@ void BrowserView::FullscreenStateChanged
        ->fullscreen_controller()
        ->WindowFullscreenStateChanged();
  
@@ -244,10 +244,10 @@
  #include "base/scoped_observation.h"
  #include "chrome/browser/ui/color/chrome_color_id.h"
 +#include "ui/gfx/geometry/rounded_corners_f.h"
+ #include "ui/gfx/geometry/size.h"
  #include "ui/views/view.h"
  #include "ui/views/view_observer.h"
- 
-@@ -32,10 +33,11 @@ class ContentsContainerOutline : public
+@@ -33,10 +34,11 @@ class ContentsContainerOutline : public views::View,
    static int GetThickness(bool is_highlighted);
    static ui::ColorId GetColor(bool is_active, bool is_highlighted);
    static SkPath GetPath(const gfx::RectF& local_bounds,
@@ -260,7 +260,7 @@
    void UpdateState(bool is_active, bool is_highlighted);
  
   private:
-@@ -48,6 +50,7 @@ class ContentsContainerOutline : public
+@@ -49,6 +51,7 @@ class ContentsContainerOutline : public views::View,
  
    bool is_active_ = false;
    bool is_highlighted_ = false;
@@ -278,7 +278,7 @@
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/views/border.h"
  #include "ui/views/view_class_properties.h"
-@@ -46,27 +47,34 @@ ui::ColorId ContentsContainerOutline::Ge
+@@ -46,27 +47,34 @@ ui::ColorId ContentsContainerOutline::GetColor(bool is_active,
  
  // static
  SkPath ContentsContainerOutline::GetPath(const gfx::RectF& local_bounds,
@@ -292,13 +292,13 @@
    SkPathBuilder path;
 -  path.moveTo(local_bounds.x(), local_bounds.y() + corner_radius);
 -  path.arcTo(SkVector(corner_radius, corner_radius), 0.0f,
--             SkPathBuilder::kSmall_ArcSize, SkPathDirection::kCW,
--             SkPoint(local_bounds.x() + corner_radius, local_bounds.y()));
--  path.lineTo(local_bounds.right() - corner_radius, local_bounds.y());
--  path.arcTo(SkVector(corner_radius, corner_radius), 0.0f,
 +  path.moveTo(local_bounds.x(), local_bounds.y() + upper_left_radius);
 +  path.arcTo(SkVector(upper_left_radius, upper_left_radius), 0.0f,
               SkPathBuilder::kSmall_ArcSize, SkPathDirection::kCW,
+-             SkPoint(local_bounds.x() + corner_radius, local_bounds.y()));
+-  path.lineTo(local_bounds.right() - corner_radius, local_bounds.y());
+-  path.arcTo(SkVector(corner_radius, corner_radius), 0.0f,
+-             SkPathBuilder::kSmall_ArcSize, SkPathDirection::kCW,
 -             SkPoint(local_bounds.right(), local_bounds.y() + corner_radius));
 -
 -  path.lineTo(local_bounds.right(), local_bounds.bottom() - corner_radius);
@@ -328,7 +328,7 @@
    path.close();
  
    if (base::i18n::IsRTL()) {
-@@ -80,6 +88,15 @@ SkPath ContentsContainerOutline::GetPath
+@@ -80,6 +88,15 @@ SkPath ContentsContainerOutline::GetPath(const gfx::RectF& local_bounds,
    return path.detach();
  }
  
@@ -343,8 +343,8 @@
 +
  void ContentsContainerOutline::UpdateState(bool is_active,
                                             bool is_highlighted) {
-   is_active_ = is_active;
-@@ -100,10 +117,14 @@ void ContentsContainerOutline::OnPaint(g
+   const bool highlight_changed = is_highlighted_ != is_highlighted;
+@@ -104,10 +121,14 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
    gfx::RectF local_bounds(GetLocalBounds());
    const float half_thickness = GetThickness(is_highlighted_) / 2.0f;
    local_bounds.Inset(half_thickness);
@@ -466,7 +466,7 @@
        "//chrome/browser/ui/views/toolbar",
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
-@@ -3183,6 +3183,7 @@ source_set("contents_container_view_impl
+@@ -3268,6 +3268,7 @@ source_set("contents_container_view_impl
      "//chrome/browser/ui:view_ids",
      "//chrome/browser/ui/ai_overlay_dialog",
      "//chrome/browser/ui/read_anything:views",

@@ -1,6 +1,6 @@
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
-@@ -13,16 +13,6 @@ export function getHtml(this: SettingsPe
+@@ -13,16 +13,6 @@ export function getHtml(this: SettingsPeoplePageElement) {
    <div>
  
  <if expr="not is_chromeos">
@@ -17,7 +17,7 @@
      ${this.shouldLinkToProfileRow_() ? html`
        <div id="profile-row" class="cr-row first two-line"
            ?actionable="${this.isProfileActionable_}"
-@@ -70,49 +60,10 @@ export function getHtml(this: SettingsPe
+@@ -70,49 +60,10 @@ export function getHtml(this: SettingsPeoplePageElement) {
      ` : ''}
  </if>
  
@@ -37,7 +37,7 @@
 -    <cr-link-row id="google-services" label="$i18n{googleServicesPageTitle}"
 -        @click="${this.onGoogleServicesClick_}"
 -        role-description="$i18n{subpageArrowRoleDescription}"
--        ?hidden="${!this.shouldHideSyncSetupLinkRow_()}">
+-        ?hidden="${this.isSyncing_()}">
 -    </cr-link-row>
 -
  <if expr="not is_chromeos">

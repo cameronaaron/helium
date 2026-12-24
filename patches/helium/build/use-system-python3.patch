@@ -1,25 +1,25 @@
 --- a/.gn
 +++ b/.gn
-@@ -12,7 +12,7 @@ import("//third_party/angle/dotfile_sett
- buildconfig = "//build/config/BUILDCONFIG.gn"
+@@ -17,7 +17,7 @@ buildconfig = "//build/config/BUILDCONFIG.gn"
+ # reproducible.
+ # LINT.IfChange(script_executable)
+ script_executable = [
+-  "//third_party/cpython3/host/bin/python3",
++  "python3",
+   "-ES",
+ ]
  
- # The hermetic Python interpreter to use by default.
--script_executable = "//third_party/cpython3/host/bin/python3"
-+script_executable = "python3"
- 
- # These arguments override the default values for items in a declare_args
- # block. "gn args" in turn can override these.
 --- a/build/config/siso/platform.star
 +++ b/build/config/siso/platform.star
-@@ -8,7 +8,10 @@ load("@builtin//runtime.star", "runtime"
- load("@builtin//struct.star", "module")
+@@ -8,7 +8,10 @@ load("@builtin//struct.star", "module")
  
- # Python binary name for host actions.
--__python_bin = "../../third_party/cpython3/host/bin/python3"
+ # Python command prefix for host actions.
+ # LINT.IfChange(python_bin)
+-__python_bin = "../../third_party/cpython3/host/bin/python3 -ES"
 +__python_bin = {
-+    True: "python3.exe",
-+    False: "python3",
++    True: "python3.exe -ES",
++    False: "python3 -ES",
 +}[runtime.os == "windows"]
- 
- # Python binary name for remote Linux worker actions (cross-compilation from Windows/macOS).
- __remote_python_bin = "../../third_party/cpython3/linux-amd64/bin/python3"
+ # LINT.ThenChange(
+ #     //.gn:script_executable,
+ #     //build/toolchain/apple/toolchain.gni:coverage_wrapper,
